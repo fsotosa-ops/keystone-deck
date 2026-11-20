@@ -4,7 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-20
+
 ### Added
+- Codex and Cursor support: `scripts/install.py --target codex|cursor --project DIR|--user` copies the skills to `.agents/skills` (Codex) or `.cursor/skills` (Cursor), points `${CLAUDE_PLUGIN_ROOT}` at the plugins in the clone, and turns `/keystone:new`, `:brand`, `:review` and the `deck-critic` agent into skills called by name. Claude Code install is unchanged.
 - `keystone-video`: `--captions` burns the talk in as subtitles; `--max-gap` fails the build on silences longer than 0.8 s.
 - Scenes read `window.KS_DUR` to fit their motion to the spoken line.
 - Narrated demo (`docs/assets/demo.mp4`) with a real terminal session recorded as asciicast.

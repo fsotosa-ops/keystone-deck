@@ -7,7 +7,7 @@
 **Presentaciones que dicen lo que quieres decir, como lo quieres decir.**<br>
 Un plugin de Claude Code que convierte tu argumento, tus cifras y tu marca en un deck en vivo con movimiento, lo exporta a PowerPoint y lo narra en video con tu propia voz vía ElevenLabs.
 
-[![Versión](https://img.shields.io/badge/versión-0.2.0-1652E0)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versión-0.3.0-1652E0)](CHANGELOG.md)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-1652E0)](LICENSE)
 [![Estado: alpha](https://img.shields.io/badge/estado-alpha-F4A93C)](#preguntas-frecuentes)
 [![Plugin de Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-F4A93C)](https://docs.claude.com/en/docs/claude-code/plugins)
@@ -15,7 +15,7 @@ Un plugin de Claude Code que convierte tu argumento, tus cifras y tu marca en un
 
 [English](README.md) · [Español](README.es.md)
 
-[Por qué](#por-qué) · [Instalación](#instalación) · [Escenas](#escenas) · [Cómo funciona](#cómo-funciona) · [Video narrado](#video-narrado-con-tu-voz) · [Ejemplo](#ejemplo) · [Comparación](#comparación) · [Preguntas](#preguntas-frecuentes)
+[Por qué](#por-qué) · [Instalación](#instalación) · [Codex y Cursor](#uso-con-codex-y-cursor) · [Escenas](#escenas) · [Cómo funciona](#cómo-funciona) · [Video narrado](#video-narrado-con-tu-voz) · [Ejemplo](#ejemplo) · [Comparación](#comparación) · [Preguntas](#preguntas-frecuentes)
 
 <img src="docs/assets/hero.png" width="900" alt="Tres láminas de un pitch hecho con keystone-deck: una población que se queda en el camino, el producto funcionando en un laptop y un celular, y una proyección con la brecha rotulada">
 
@@ -90,6 +90,29 @@ En Claude Code:
 ```
 
 Después pide: *«ármalo como deck en vivo»* o *«expórtalo a PowerPoint»*.
+
+## Uso con Codex y Cursor
+
+Las skills siguen el formato Agent Skills (una carpeta con un `SKILL.md`), que también cargan OpenAI Codex y Cursor. Clona el repositorio y corre el instalador (Python 3.10+, sin dependencias):
+
+```bash
+git clone https://github.com/fsotosa-ops/keystone-deck
+cd keystone-deck
+python3 scripts/install.py --target codex  --user                  # ~/.agents/skills
+python3 scripts/install.py --target cursor --project ruta/al/repo   # ruta/al/repo/.cursor/skills
+```
+
+`--project DIR` instala en un repositorio y `--user` para todos tus proyectos; `--plugins` elige un subconjunto y `--uninstall` las quita. El instalador copia las skills y apunta sus comandos a los scripts de tu clon, así que deja el clon donde está (si lo mueves, vuelve a correrlo).
+
+| | Claude Code | Codex, Cursor |
+|---|---|---|
+| Skills del método (narrativa, evidencia, gramática, marca, revisión del render) | sí | sí, se cargan solas cuando corresponde |
+| Motores: deck en vivo, PowerPoint, video narrado | sí | sí, el agente corre los mismos scripts de Python en su terminal |
+| `/keystone:new`, `:brand`, `:review` | comandos | skills que se llaman por nombre: `/keystone-new` en Cursor, `$keystone-new` en Codex |
+| `deck-critic` | subagente de solo lectura | una skill que llamas por nombre en un chat nuevo; nada impone la solo lectura |
+| Instalación y actualizaciones | marketplace | el instalador; `git pull` y vuelve a correrlo |
+
+Probado con Claude Code. La instalación para Codex y Cursor la verifican las pruebas unitarias (archivos, nombres, rutas), todavía no en una sesión real de Codex o Cursor. Cursor también lee `.agents/skills`, así que una instalación para Codex en el mismo proyecto aparece ahí: instala un solo destino por proyecto para no duplicar.
 
 ## Tipos de presentación
 

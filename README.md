@@ -7,7 +7,7 @@
 **Presentations that say what you mean, the way you mean it.**<br>
 A Claude Code plugin that turns your argument, your numbers and your brand into a live deck with motion, exports it to PowerPoint, and narrates it as a video with your own voice via ElevenLabs.
 
-[![Version](https://img.shields.io/badge/version-0.2.0-1652E0)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.0-1652E0)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1652E0)](LICENSE)
 [![Status: alpha](https://img.shields.io/badge/status-alpha-F4A93C)](#faq)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-F4A93C)](https://docs.claude.com/en/docs/claude-code/plugins)
@@ -15,7 +15,7 @@ A Claude Code plugin that turns your argument, your numbers and your brand into 
 
 [English](README.md) · [Español](README.es.md)
 
-[Why](#why) · [Install](#install) · [Scenes](#scenes) · [How it works](#how-it-works) · [Narrated video](#narrated-video-with-your-voice) · [Example](#example) · [Compared](#how-it-compares) · [FAQ](#faq)
+[Why](#why) · [Install](#install) · [Codex and Cursor](#use-with-codex-and-cursor) · [Scenes](#scenes) · [How it works](#how-it-works) · [Narrated video](#narrated-video-with-your-voice) · [Example](#example) · [Compared](#how-it-compares) · [FAQ](#faq)
 
 <img src="docs/assets/hero.png" width="900" alt="Three slides of a pitch built with keystone-deck: a population that drops out, the product working in a laptop and a phone, and a projection with the gap labelled">
 
@@ -90,6 +90,29 @@ In Claude Code:
 ```
 
 Then ask: *"build it as a live deck"* or *"export it to PowerPoint"*.
+
+## Use with Codex and Cursor
+
+The skills follow the Agent Skills format (a folder with a `SKILL.md`), which OpenAI Codex and Cursor also load. Clone the repository and run the installer (Python 3.10+, no dependencies):
+
+```bash
+git clone https://github.com/fsotosa-ops/keystone-deck
+cd keystone-deck
+python3 scripts/install.py --target codex  --user                 # ~/.agents/skills
+python3 scripts/install.py --target cursor --project path/to/repo  # path/to/repo/.cursor/skills
+```
+
+`--project DIR` installs into a repository, `--user` for every project; `--plugins` picks a subset and `--uninstall` removes them. The installer copies the skills and points their commands at the scripts in your clone, so keep the clone where it is (run it again if you move it).
+
+| | Claude Code | Codex, Cursor |
+|---|---|---|
+| Method skills (narrative, evidence, grammar, brand, render review) | yes | yes, loaded on their own when relevant |
+| Engines: live deck, PowerPoint, narrated video | yes | yes, the agent runs the same Python scripts in its shell |
+| `/keystone:new`, `:brand`, `:review` | commands | skills called by name: `/keystone-new` in Cursor, `$keystone-new` in Codex |
+| `deck-critic` | read-only subagent | a skill you call by name in a new chat; nothing enforces read-only |
+| Install and updates | marketplace | the installer; `git pull` and run it again |
+
+Tested with Claude Code. The Codex and Cursor install was checked by the unit tests (files, names, paths), not yet in a live Codex or Cursor session. Cursor also reads `.agents/skills`, so a Codex install in the same project shows up there too: install one target per project to avoid duplicates.
 
 ## Presentation types
 

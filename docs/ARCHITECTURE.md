@@ -25,6 +25,7 @@ plugins/
     scripts/keystone.py             CLI; modules in scripts/ks/
     templates/new/                  what /keystone:new copies
   keystone-html/ keystone-slides/ keystone-video/   engines (planned)
+scripts/install.py                  installs the skills for Codex or Cursor
 docs/  tests/  scripts/scrub_check.sh
 ```
 
@@ -55,3 +56,4 @@ An engine plugin:
 - **DTCG tokens** for the brand: it is a W3C community standard, tools such as Figma and Style Dictionary already speak it, and aliases come for free.
 - **Roles, not swatches:** the method needs "the colour for the single highlighted piece", not "blue 500". Roles make a brand portable across engines and checkable for contrast.
 - **A marketplace of small plugins:** installing the deck method does not pull video dependencies.
+- **Agent Skills as the portable unit:** Codex and Cursor read the same `SKILL.md` folders. `scripts/install.py` copies them, turns commands and the critic agent into skills called by name, and replaces `${CLAUDE_PLUGIN_ROOT}` with the plugin path in the clone. The plugins themselves stay Claude Code plugins.
