@@ -7,7 +7,7 @@
 **Presentations that say what you mean, the way you mean it.**<br>
 A Claude Code plugin that turns your argument, your numbers and your brand into a live deck with motion, exports it to PowerPoint, and narrates it as a video with your own voice via ElevenLabs.
 
-[![Version](https://img.shields.io/badge/version-0.2.2-1652E0)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.3-1652E0)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1652E0)](LICENSE)
 [![Status: alpha](https://img.shields.io/badge/status-alpha-F4A93C)](#faq)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-F4A93C)](https://docs.claude.com/en/docs/claude-code/plugins)
@@ -42,6 +42,7 @@ keystone-deck turns it around. You describe the argument; Claude writes the talk
 - **Your brand, everywhere.** One `brand.json` (W3C design tokens), checked for contrast, drives the live deck, the PowerPoint and the figures.
 - **Your talk, narrated.** The same talk becomes a video with your cloned voice (ElevenLabs): each scene lasts as long as its line and clicks fire on the spoken cue.
 - **PowerPoint that keeps the motion.** Each scene is recorded to video and placed in PowerPoint with the titles as native, editable text and the speaker notes from your talk. People who never touch HTML just open it and present.
+- **A PDF to send.** The slides alone, or each slide with its spoken text underneath and the sources at the end, for whoever reads the deck without hearing the talk.
 
 ## Scenes
 
@@ -163,7 +164,7 @@ Use an AI slide generator when you need many good-looking pieces fast. Use keyst
 
 **Does it work in the Claude app?** Yes. Add the marketplace from *Customize › Plugins › Add marketplace* with `fsotosa-ops/keystone-deck`, enable Keystone and Keystone html, and ask for a presentation in the chat: Claude builds the live deck as an artifact. PowerPoint export and the narrated video run local tools, so they need Claude Code.
 
-**Do I need to know code?** No. You talk to Claude; it writes the files. The output is a link to open in a browser and a `.pptx` to present.
+**Do I need to know code?** No. You talk to Claude; it writes the files. The output is a link to open in a browser, a `.pptx` to present and a PDF to send.
 
 **Can I edit the PowerPoint?** Titles, text and notes are native and editable. The animated part of each slide is a video; to change it, ask Claude and export again. Per slide, a `pptx` block in deck.json can keep the title inside the video, place a still image or use a video you already have.
 

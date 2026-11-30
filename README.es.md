@@ -7,7 +7,7 @@
 **Presentaciones que dicen lo que quieres decir, como lo quieres decir.**<br>
 Un plugin de Claude Code que convierte tu argumento, tus cifras y tu marca en un deck en vivo con movimiento, lo exporta a PowerPoint y lo narra en video con tu propia voz vía ElevenLabs.
 
-[![Versión](https://img.shields.io/badge/versión-0.2.2-1652E0)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versión-0.2.3-1652E0)](CHANGELOG.md)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-1652E0)](LICENSE)
 [![Estado: alpha](https://img.shields.io/badge/estado-alpha-F4A93C)](#preguntas-frecuentes)
 [![Plugin de Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-F4A93C)](https://docs.claude.com/en/docs/claude-code/plugins)
@@ -42,6 +42,7 @@ keystone-deck lo da vuelta. Tú describes el argumento; Claude escribe el guion,
 - **Tu marca, en todo.** Un solo `brand.json` (design tokens del W3C), revisado por contraste, mueve el deck en vivo, el PowerPoint y las figuras.
 - **Tu guion, narrado.** El mismo guion se convierte en un video con tu voz clonada (ElevenLabs): cada escena dura lo que su frase y los clics caen cuando la voz los nombra.
 - **Un PowerPoint que conserva el movimiento.** Cada escena se graba en video y se pone en PowerPoint con los títulos como texto nativo editable y las notas del orador de tu guion. Quien nunca toca HTML solo lo abre y presenta.
+- **Un PDF para enviar.** Las láminas solas, o cada lámina con lo que se dice debajo y las fuentes al final, para quien lee el deck sin escuchar la presentación.
 
 ## Escenas
 
@@ -163,7 +164,7 @@ Usa un generador de láminas con IA cuando necesitas muchas piezas bonitas rápi
 
 **¿Funciona en la app de Claude?** Sí. Agrega el marketplace desde *Personalización › Plugins › Agregar marketplace* con `fsotosa-ops/keystone-deck`, activa Keystone y Keystone html, y pide una presentación en el chat: Claude arma el deck en vivo como artefacto. La exportación a PowerPoint y el video narrado usan herramientas locales, así que necesitan Claude Code.
 
-**¿Necesito saber programar?** No. Le hablas a Claude y él escribe los archivos. El resultado es un enlace para abrir en el navegador y un `.pptx` para presentar.
+**¿Necesito saber programar?** No. Le hablas a Claude y él escribe los archivos. El resultado es un enlace para abrir en el navegador, un `.pptx` para presentar y un PDF para enviar.
 
 **¿Puedo editar el PowerPoint?** Los títulos, el texto y las notas son nativos y editables. La parte animada de cada lámina es un video; para cambiarla, se lo pides a Claude y exportas de nuevo. Por lámina, un bloque `pptx` en deck.json puede dejar el título dentro del video, poner una imagen fija o usar un video que ya tienes.
 

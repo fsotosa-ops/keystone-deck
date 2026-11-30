@@ -62,3 +62,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/build_stage.py" <deck-dir> [--brand brand
 python3 -m http.server 8770 --directory <deck-dir>/build   # open /stage/
 ```
 Then **render-review**: open every slide with all steps, look for overlaps between devices, callouts and text, and check people/figures stay inside their areas. Callouts go in free lanes (between devices), never over data.
+
+## PDF, with and without speaker notes
+```bash
+uv run --with playwright python "${CLAUDE_PLUGIN_ROOT}/scripts/build_pdf.py" <deck-dir> [--only slides|notes] [--url https://...]
+```
+Writes `build/deck.pdf` (one 16:9 page per slide, all steps open) and `build/deck-notes.pdf` (letter landscape: the slide, then its spoken text from talk.md to be read without the talk; appendix slides two per page). Both end with the sources the slides cite. Use it when the deck has to be sent, printed or attached to a report. `--url` lists the live deck's address with the sources. Look at the notes PDF before sending it: the spoken text must read well without the slide's motion.

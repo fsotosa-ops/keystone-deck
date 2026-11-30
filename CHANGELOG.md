@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.3] - 2026-11-30
+
+### Added
+- `keystone-html`: `build_pdf.py` prints a stage deck to `deck.pdf` (one 16:9 page per slide, every step open) and `deck-notes.pdf` (each slide with its spoken text from talk.md, appendix two per page, sources at the end). Each slide is captured once its motion has settled.
+
 ## [0.2.2] - 2026-11-30
 
 ### Added

@@ -236,5 +236,29 @@ class PptxExport(unittest.TestCase):
         self.assertEqual(targets, {str(mv.shape_id)})
 
 
+sys.path.insert(0, str(ROOT / "plugins" / "keystone-html" / "scripts"))
+import build_pdf  # noqa: E402  (stdlib imports only at module level)
+
+
+class PdfExport(unittest.TestCase):
+    def test_spoken_text_reads_without_the_talk(self):
+        self.assertEqual(build_pdf.readable("**Clic 2:** Six of **one hundred** arrive.\n\n**Click:** The rest stay."),
+                         ["Six of one hundred arrive.", "The rest stay."])
+
+    def test_note_has_next_question(self):
+        note = build_pdf.note_html({"_talk": {"spoken": "A < B", "leads_to": "why?"}}, "en")
+        self.assertIn("<p>A &lt; B</p>", note)
+        self.assertIn("What the next page answers: why?", note)
+
+    def test_sources_are_deduplicated_ordered_and_linked(self):
+        slides = [{"_sources": [[2, "B. https://b.org/x"]]}, {"_sources": [[1, "A"], [2, "B. https://b.org/x"]]}]
+        refs = build_pdf.sources(slides, "es", None)
+        self.assertLess(refs.index('value="1"'), refs.index('value="2"'))
+        self.assertEqual(refs.count('value="2"'), 1)
+        self.assertIn('<a href="https://b.org/x">', refs)
+        self.assertIn("Fuentes", refs)
+        self.assertEqual(build_pdf.sources([{}], "en", None), "")
+
+
 if __name__ == "__main__":
     unittest.main()
