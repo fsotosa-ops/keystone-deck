@@ -2,7 +2,22 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.2] - 2026-11-30
+
+### Added
+- `keystone-pptx`: per-slide options in a `pptx` block of deck.json: `native_text: false` keeps the headline inside the video, `static: true` places a still image, `video` with `step` uses an existing video for one click step. `keystone.py check` validates the block.
+- `keystone-pptx`: `--fix` repairs an exported .pptx (autoplay, text fitting, fonts) without recording again.
+- `keystone-pptx`: `$extensions.keystone.pptxFontMap` in brand.json swaps fonts PowerPoint on the web does not have.
+- `build_morph.py`: a slide with `image` gets the figure (wide under the title, tall to its right) and its `source_note` at the foot.
+
+### Fixed
+- Videos start with their slide in PowerPoint on the web too: the slide gets the timing PowerPoint writes for "Start: Automatically".
+- The poster of each clip is its first frame, so a slide no longer shows the finished state and then jumps back.
+- The first frame of a slide's entry, an empty stage, is dropped, and the slide's own fade is not recorded (it showed as a flash on light slides).
+- Native text boxes are narrower and shrink to fit instead of spilling over the figure.
+- Stage scenes: the proof line sits higher so it clears the source line (shipped in the repo after 0.2.1 without a version bump).
+
+## [0.2.1] - 2026-11-20
 
 ### Added
 - `map` scene: a territory from public boundaries (`scripts/geo.py`, geoBoundaries) with points that light up click by click.

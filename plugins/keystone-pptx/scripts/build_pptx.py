@@ -2,6 +2,7 @@
 """Build a PowerPoint that keeps the motion of the live HTML deck.
 
   build_pptx.py <deck-dir> [--out build/deck.pptx] [--brand brand.json] [--only id,id] [--core PATH]
+  build_pptx.py <file.pptx> --fix [--brand brand.json]
 
 How it works:
   1. keystone-html builds the live deck (build/html/index.html).
@@ -11,6 +12,13 @@ How it works:
   4. Every clip goes on its own PowerPoint slide, full-bleed, playing automatically. The kicker,
      title and text are measured in the browser and re-created on top as native PowerPoint text,
      so they stay editable. Speaker notes come from talk.md.
+
+Per-slide options, in a "pptx" block of the slide in deck.json:
+  "native_text": false   keep the headline inside the video (for a slide whose title changes by click)
+  "static": true         a still image of the finished slide instead of a video
+  "video": "x.mp4", "step": 1   use an existing video for that click step (the recording stops at 9 s)
+A brand can map fonts PowerPoint on the web lacks to ones it has: $extensions.keystone.pptxFontMap.
+--fix repairs autoplay, text fitting and fonts in an exported .pptx without recording again.
 
 Opening the .pptx needs nothing but PowerPoint (or Keynote). Building it needs:
   python-pptx, playwright (+ a Chromium: `playwright install chromium`), and ffmpeg
@@ -157,7 +165,9 @@ def encode(frames, out_mp4, ff, tail=0.4):
             "-movflags", "+faststart", out_mp4)
 
 
-def record_deck(url, ids, out_dir, ff):
+def record_deck(url, ids, out_dir, ff, opts=None):
+    """Record every step of every slide in ids. opts maps a slide id to its deck.json "pptx" block."""
+    opts = opts or {}
     need("playwright", "playwright")
     from playwright.sync_api import sync_playwright as pw
     clips = []
@@ -177,13 +187,16 @@ def record_deck(url, ids, out_dir, ff):
                 const v = [...l.querySelectorAll('[data-paso]')].map(e => +e.dataset.paso);
                 const esc = window.ESCENAS?.[l.dataset.escena];
                 return Math.max(v.length ? Math.max(...v) : 0, esc?.pasos?.length || 0) }})()""")
-            hide = (f"#{sid} " + f", #{sid} ".join(TEXT_SEL.split(", ")) + " { visibility: hidden !important; }"
-                    f" .lam:not(#{sid}) {{ opacity: 0 !important; transition: none !important; }}")
-            # measure each step's final text, then record each step
-            texts = []
+            native = opts.get(sid, {}).get("native_text", True)
+            # The slide's own fade-in is not recorded: on a light slide it shows as a flash over the dark
+            # stage, and PowerPoint adds its own transition.
+            hide = f".lam {{ transition: none !important; }} .lam:not(#{sid}) {{ opacity: 0 !important; }}"
+            if native:
+                hide = f"#{sid} " + f", #{sid} ".join(TEXT_SEL.split(", ")) + " { visibility: hidden !important; } " + hide
+            # measure the final text, then record each step
             page.evaluate(f"window.__deck.ir({n}, false)")
             page.wait_for_timeout(2500)
-            t0 = page.evaluate(MEASURE_JS, [sid, TEXT_SEL])
+            t0 = page.evaluate(MEASURE_JS, [sid, TEXT_SEL]) if native else []
             texts = [t0] * (steps + 1)   # headline text does not change across steps
             page.evaluate(f"window.__deck.ir({max(0, n - 1)}, true)")
             page.wait_for_timeout(1500)
@@ -191,11 +204,18 @@ def record_deck(url, ids, out_dir, ff):
             for k in range(steps + 1):
                 trig = (lambda: page.evaluate(f"window.__deck.ir({n}, false)")) if k == 0 else (lambda: page.keyboard.press("ArrowRight"))
                 frames = record(page, cdp, trig, max_s=9.0, quiet_s=1.0)
+                if k == 0 and len(frames) > 1:
+                    frames = frames[1:]   # the first frame of an entry is the empty stage
                 mp4 = out_dir / f"{sid}-{k}.mp4"
-                poster = out_dir / f"{sid}-{k}.png"
+                poster = out_dir / f"{sid}-{k}-start.jpg"
+                final = out_dir / f"{sid}-{k}.png"
                 encode(frames, mp4, ff)
-                page.screenshot(path=str(poster))
-                clips.append({"id": sid, "step": k, "steps": steps, "mp4": mp4, "poster": poster, "text": texts[k]})
+                # The poster is the first frame: with the last one PowerPoint shows the finished slide,
+                # then the video jumps back to its start and the animation flickers.
+                poster.write_bytes(frames[0][1])
+                page.screenshot(path=str(final))
+                clips.append({"id": sid, "step": k, "steps": steps, "mp4": mp4, "poster": poster,
+                              "final": final, "text": texts[k]})
                 print(f"  recorded {sid} step {k}/{steps}: {len(frames)} frames, {frames[-1][0] - frames[0][0]:.1f}s")
             style.evaluate("e => e.remove()")
         b.close()
@@ -210,23 +230,55 @@ def css_rgb(c):
     return RGBColor(*n)
 
 
-def font_name(family_css, weight, weights_map):
+def font_name(family_css, weight, weights_map, font_map=None):
+    """PowerPoint font name for a CSS family. weights_map picks a named weight (pptxFontWeights);
+    font_map swaps a family PowerPoint on the web does not have for one it does (pptxFontMap)."""
     fam = family_css.split(",")[0].strip("'\" ")
     m = weights_map.get(fam)
     if m:
         w = min(m, key=lambda k: abs(int(k) - int(float(weight))))
-        return m[w], False
-    return fam, int(float(weight)) >= 600
+        return (font_map or {}).get(m[w], m[w]), False
+    return (font_map or {}).get(fam, fam), int(float(weight)) >= 600
 
 
-def autoplay(slide):
-    """python-pptx inserts movies as click-to-play; start them with the slide instead."""
-    for cond in slide._element.iter(f"{{{P_NS}}}cond"):
-        if cond.get("delay") == "indefinite":
-            cond.set("delay", "0")
-    for ctn in slide._element.iter(f"{{{P_NS}}}cTn"):
-        if ctn.get("nodeType") == "clickEffect":
-            ctn.set("nodeType", "afterEffect")
+# What PowerPoint writes for a movie set to "Start: Automatically". python-pptx writes click-to-play,
+# and flipping its conditions in place is not enough for PowerPoint on the web, which then waits for a click.
+AUTOPLAY_XML = (
+    '<p:timing xmlns:p="%s"><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>'
+    '<p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>'
+    '<p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst>'
+    '<p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
+    '<p:par><p:cTn id="5" presetID="1" presetClass="mediacall" presetSubtype="0" fill="hold" nodeType="afterEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
+    '<p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr><p:cTn id="6" dur="{dur}" fill="hold"/><p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cBhvr></p:cmd>'
+    '</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>'
+    '</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst>'
+    '<p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq>'
+    '<p:video><p:cMediaNode vol="80000"><p:cTn id="7" fill="hold" display="0"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst></p:cTn>'
+    '<p:tgtEl><p:spTgt spid="{spid}"/></p:tgtEl></p:cMediaNode></p:video>'
+    '</p:childTnLst></p:cTn></p:par></p:tnLst></p:timing>') % P_NS
+
+
+def video_ms(ff, mp4):
+    err = subprocess.run([ff, "-i", str(mp4)], capture_output=True, text=True).stderr
+    h, m, s = re.search(r"Duration: (\d+):(\d+):([\d.]+)", err).groups()
+    return int((int(h) * 3600 + int(m) * 60 + float(s)) * 1000)
+
+
+def autoplay(slide, movie, dur_ms):
+    """Replace the slide's timing so the movie starts with the slide, on desktop and on the web."""
+    from lxml import etree
+    old = slide._element.find(f"{{{P_NS}}}timing")
+    if old is not None:
+        old.getparent().remove(old)
+    node = etree.fromstring(AUTOPLAY_XML.replace("{dur}", str(int(dur_ms))).replace("{spid}", str(movie.shape_id)))
+    ext = slide._element.find(f"{{{P_NS}}}extLst")
+    (ext.addprevious(node) if ext is not None else slide._element.append(node))
+
+
+def fit_text(tb):
+    """Shrink text that does not fit instead of letting it spill over the figure."""
+    from pptx.enum.text import MSO_AUTO_SIZE
+    tb.text_frame.auto_size = MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE
 
 
 def add_fade(slide):
@@ -237,7 +289,7 @@ def add_fade(slide):
     (anchor if anchor is not None else el.find(f"{{{P_NS}}}cSld")).addnext(node)
 
 
-def assemble(clips, notes, out, weights_map):
+def assemble(clips, notes, out, weights_map, ff, font_map=None):
     need("pptx", "python-pptx")
     from pptx import Presentation
     from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
@@ -247,20 +299,25 @@ def assemble(clips, notes, out, weights_map):
     prs.slide_width, prs.slide_height = Emu(1920 * PX), Emu(1080 * PX)
     for c in clips:
         s = prs.slides.add_slide(prs.slide_layouts[6])
-        mv = s.shapes.add_movie(str(c["mp4"]), 0, 0, prs.slide_width, prs.slide_height,
-                                poster_frame_image=str(c["poster"]), mime_type="video/mp4")
-        mv.name = f"scene {c['id']} step {c['step']}"
-        autoplay(s)
+        if c.get("static"):
+            pic = s.shapes.add_picture(str(c["final"]), 0, 0, prs.slide_width, prs.slide_height)
+            pic.name = f"scene {c['id']} step {c['step']}"
+        else:
+            mv = s.shapes.add_movie(str(c["mp4"]), 0, 0, prs.slide_width, prs.slide_height,
+                                    poster_frame_image=str(c["poster"]), mime_type="video/mp4")
+            mv.name = f"scene {c['id']} step {c['step']}"
+            autoplay(s, mv, video_ms(ff, c["mp4"]))
         if c["step"] == 0:
             add_fade(s)
         for i, t in enumerate(c["text"]):
             tb = s.shapes.add_textbox(Emu(int(t["x"] * PX)), Emu(int(t["y"] * PX)),
-                                      Emu(int((t["w"] * 1.12 + 24) * PX)), Emu(int(t["h"] * 1.05 * PX)))
+                                      Emu(int((t["w"] * 1.04 + 12) * PX)), Emu(int(t["h"] * 1.05 * PX)))
             tb.name = f"{c['id']} text {i}"
             tf = tb.text_frame
             tf.word_wrap = True
             tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
             tf.vertical_anchor = MSO_ANCHOR.TOP
+            fit_text(tb)
             align = {"center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT}.get(t.get("align"), PP_ALIGN.LEFT)
             p = tf.paragraphs[0]
             p.alignment = align
@@ -278,7 +335,7 @@ def assemble(clips, notes, out, weights_map):
                     r = p.add_run()
                     r.text = part.upper() if t.get("transform") == "uppercase" else part
                     r.font.size = Pt(t["size"] * 0.5)
-                    name, bold = font_name(t["font"], run_["weight"], weights_map)
+                    name, bold = font_name(t["font"], run_["weight"], weights_map, font_map)
                     r.font.name = name
                     r.font.bold = bold or None
                     r.font.color.rgb = css_rgb(run_["color"])
@@ -287,19 +344,75 @@ def assemble(clips, notes, out, weights_map):
     prs.save(out)
 
 
+def fix(path, ff, font_map=None):
+    """Re-apply autoplay, text fitting and the font map to a .pptx this script already wrote."""
+    need("pptx", "python-pptx")
+    from pptx import Presentation
+    A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+    R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+    prs = Presentation(path)
+    n = 0
+    for slide in prs.slides:
+        for sh in slide.shapes:
+            if sh.name.startswith("scene ") and sh._element.find(f".//{A}videoFile") is not None:
+                rid = sh._element.find(f".//{A}videoFile").get(f"{R}link")
+                with tempfile.NamedTemporaryFile(suffix=".mp4") as tmp:
+                    tmp.write(slide.part.related_part(rid).blob)
+                    tmp.flush()
+                    autoplay(slide, sh, video_ms(ff, tmp.name))
+                n += 1
+            elif sh.has_text_frame and " text " in sh.name:
+                fit_text(sh)
+                for par in sh.text_frame.paragraphs:
+                    for r in par.runs:
+                        if font_map and r.font.name in font_map:
+                            r.font.name = font_map[r.font.name]
+    prs.save(path)
+    print(f"fixed {path}: {n} videos start with their slide")
+
+
+def brand_ext(path):
+    if path and Path(path).exists():
+        return json.loads(Path(path).read_text(encoding="utf-8")).get("$extensions", {}).get("keystone", {})
+    return {}
+
+
+def apply_options(clips, opts, deck_dir, ff):
+    """Per-slide "pptx" options from deck.json: a still image, or an existing video for one step."""
+    for c in clips:
+        o = opts.get(c["id"], {})
+        if o.get("static"):
+            c["static"] = True
+        if o.get("video") and c["step"] == o.get("step", 0):
+            src = (deck_dir / o["video"]).resolve()
+            if not src.exists():
+                raise SystemExit(f"{c['id']}: pptx.video {o['video']} not found")
+            c["mp4"] = src
+            poster = c["poster"].with_name(f"{c['id']}-{c['step']}-video.jpg")
+            run(ff, "-v", "error", "-y", "-i", src, "-frames:v", "1", poster)
+            c["poster"] = poster
+    return clips
+
+
 # ------------------------------------------------------------------ main
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("deck")
+    ap.add_argument("deck", help="deck folder, or a .pptx with --fix")
     ap.add_argument("--out")
     ap.add_argument("--brand", help="render with this brand.json instead of meta.brand")
     ap.add_argument("--only", help="comma-separated slide ids")
     ap.add_argument("--core")
+    ap.add_argument("--fix", action="store_true",
+                    help="only repair autoplay, text fitting and fonts in an exported .pptx, without recording")
     a = ap.parse_args(argv)
 
-    deck_dir = Path(a.deck).resolve()
     ff = ffmpeg_bin()
+    if a.fix:
+        fix(Path(a.deck), ff, brand_ext(a.brand).get("pptxFontMap"))
+        return 0
+
+    deck_dir = Path(a.deck).resolve()
     html_build = sibling_script("keystone-html", "scripts/build_stage.py", "KEYSTONE_HTML")
     html_dir = deck_dir / "build" / "stage-rec"
     args = [sys.executable, html_build, deck_dir, "--out", html_dir, "--no-check"]
@@ -313,27 +426,26 @@ def main(argv=None):
     ids = [s["id"] for s in resolved["slides"]]
     if a.only:
         ids = [i for i in ids if i in a.only.split(",")]
+    opts = {s["id"]: s.get("pptx") or {} for s in resolved["slides"]}
     notes = {}
     for s in resolved["slides"]:
         t = s.get("_talk") or {}
         notes[s["id"]] = "\n\n".join(x for x in (t.get("on_slide"), t.get("spoken"),
                                                   ("→ " + t["leads_to"]) if t.get("leads_to") else "") if x)
 
-    brand_src = Path(a.brand) if a.brand else None
-    weights_map = {}
-    if brand_src and brand_src.exists():
-        ext = json.loads(brand_src.read_text()).get("$extensions", {}).get("keystone", {})
-        weights_map = ext.get("pptxFontWeights", {})
+    bref = a.brand or resolved.get("meta", {}).get("brand", "")
+    ext = brand_ext(a.brand if a.brand else (deck_dir / bref if bref and not bref.startswith("preset:") else None))
 
     clips_dir = deck_dir / "build" / "clips"
     clips_dir.mkdir(parents=True, exist_ok=True)
     srv, url = serve(html_dir.parent)
     try:
-        clips = record_deck(url, ids, clips_dir, ff)
+        clips = record_deck(url, ids, clips_dir, ff, opts)
     finally:
         srv.shutdown()
+    clips = apply_options(clips, opts, deck_dir, ff)
     out = Path(a.out) if a.out else deck_dir / "build" / "deck.pptx"
-    assemble(clips, notes, out, weights_map)
+    assemble(clips, notes, out, ext.get("pptxFontWeights", {}), ff, ext.get("pptxFontMap"))
     print(f"wrote {out}: {len(clips)} slides ({len(ids)} scenes + click steps), video autoplay, native text")
     return 0
 

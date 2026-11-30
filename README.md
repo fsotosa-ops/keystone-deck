@@ -7,7 +7,7 @@
 **Presentations that say what you mean, the way you mean it.**<br>
 A Claude Code plugin that turns your argument, your numbers and your brand into a live deck with motion, exports it to PowerPoint, and narrates it as a video with your own voice via ElevenLabs.
 
-[![Version](https://img.shields.io/badge/version-0.2.1-1652E0)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.2-1652E0)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1652E0)](LICENSE)
 [![Status: alpha](https://img.shields.io/badge/status-alpha-F4A93C)](#faq)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-F4A93C)](https://docs.claude.com/en/docs/claude-code/plugins)
@@ -165,7 +165,7 @@ Use an AI slide generator when you need many good-looking pieces fast. Use keyst
 
 **Do I need to know code?** No. You talk to Claude; it writes the files. The output is a link to open in a browser and a `.pptx` to present.
 
-**Can I edit the PowerPoint?** Titles, text and notes are native and editable. The animated part of each slide is a video; to change it, ask Claude and export again.
+**Can I edit the PowerPoint?** Titles, text and notes are native and editable. The animated part of each slide is a video; to change it, ask Claude and export again. Per slide, a `pptx` block in deck.json can keep the title inside the video, place a still image or use a video you already have.
 
 **How mature is it?** Alpha. Tested on macOS with Chrome and Claude Code; Linux and Windows are untested. The three contracts (talk, evidence, brand) are stable; scene fields may still change before 1.0.
 

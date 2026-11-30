@@ -42,6 +42,7 @@ NO_HEADLINE = {"cover", "quote", "ask", "closing", "html"}
 NO_WORD_LIMIT = {"appendix-thread", "code", "html", "matrix", "mirror"}
 MAX_VISIBLE_WORDS = 25
 MAX_FIGURES = 3
+PPTX_OPTIONS = {"native_text": bool, "static": bool, "video": str, "step": int}
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
 
@@ -50,7 +51,7 @@ def load(path: str | Path) -> dict:
 
 
 def _visible_words(slide: dict) -> int:
-    skip = {"id", "layout", "src", "image", "notes", "steps", "highlight", "appendix", "code", "theme", "reveal", "alt"}
+    skip = {"id", "layout", "src", "image", "notes", "steps", "highlight", "appendix", "code", "theme", "reveal", "alt", "pptx"}
 
     def walk(node):
         if isinstance(node, str):
@@ -101,6 +102,18 @@ def check(deck: dict, rules: dict | None = None) -> tuple[list[str], list[str]]:
         n_hl = len(hl) if isinstance(hl, list) else (0 if hl is None else 1)
         if n_hl > rules.get("highlightPieces", 1):
             errors.append(f"{sid}: {n_hl} highlighted pieces; if everything stands out nothing does")
+        px = s.get("pptx")
+        if px is not None:
+            if not isinstance(px, dict):
+                errors.append(f"{sid}: pptx must be an object")
+            else:
+                for k, v in px.items():
+                    if k not in PPTX_OPTIONS:
+                        errors.append(f"{sid}: unknown pptx option {k!r}; use {', '.join(PPTX_OPTIONS)}")
+                    elif not isinstance(v, PPTX_OPTIONS[k]) or (PPTX_OPTIONS[k] is int and isinstance(v, bool)):
+                        errors.append(f"{sid}: pptx.{k} must be {PPTX_OPTIONS[k].__name__}")
+                if px.get("static") and px.get("video"):
+                    errors.append(f"{sid}: pptx.static and pptx.video exclude each other")
         words = _visible_words(s)
         if not s.get("appendix") and layout not in NO_WORD_LIMIT and words > MAX_VISIBLE_WORDS:
             warnings.append(f"{sid}: ~{words} visible words (aim for {MAX_VISIBLE_WORDS} or fewer); "

@@ -184,5 +184,57 @@ class Manifests(unittest.TestCase):
             self.assertRegex(text, r"\ndescription: Use (when|after) ")
 
 
+PPTX_SCRIPTS = ROOT / "plugins" / "keystone-pptx" / "scripts"
+sys.path.insert(0, str(PPTX_SCRIPTS))
+import build_pptx  # noqa: E402  (stdlib imports only at module level)
+
+try:
+    import pptx  # noqa: F401
+    HAS_PPTX = True
+except ImportError:
+    HAS_PPTX = False
+
+
+class PptxExport(unittest.TestCase):
+    def slide(self, **px):
+        return {"meta": {"title": "x", "brand": "preset:neutral"}, "slides": [
+            {"id": "s1", "layout": "thesis", "kicker": "K", "title": "People rarely get the help they need",
+             "pptx": px}]}
+
+    def test_pptx_options_are_checked(self):
+        self.assertEqual(deck.check(self.slide(native_text=False, video="clip.mp4", step=1))[0], [])
+        errors = deck.check(self.slide(autoplay=True, step="1"))[0]
+        self.assertTrue(any("unknown pptx option" in e for e in errors))
+        self.assertTrue(any("pptx.step must be int" in e for e in errors))
+        self.assertTrue(any("exclude each other" in e for e in deck.check(self.slide(static=True, video="v.mp4"))[0]))
+
+    def test_font_map_swaps_family_and_named_weight(self):
+        fmap = {"Brand Sans": "Brand Sans Web", "Brand Sans Bold": "Brand Sans Web Bold"}
+        self.assertEqual(build_pptx.font_name("'Brand Sans', sans-serif", "400", {}, fmap), ("Brand Sans Web", False))
+        self.assertEqual(build_pptx.font_name("Brand Sans", "700", {"Brand Sans": {"700": "Brand Sans Bold"}}, fmap),
+                         ("Brand Sans Web Bold", False))
+        self.assertEqual(build_pptx.font_name("Other", "700", {}), ("Other", True))
+
+    @unittest.skipUnless(HAS_PPTX, "python-pptx not installed")
+    def test_autoplay_writes_start_automatically_timing(self):
+        from pptx import Presentation
+        from pptx.util import Inches
+        prs = Presentation()
+        s = prs.slides.add_slide(prs.slide_layouts[6])
+        with tempfile.NamedTemporaryFile(suffix=".mp4") as f:
+            f.write(b"\0" * 64)
+            f.flush()
+            mv = s.shapes.add_movie(f.name, 0, 0, Inches(4), Inches(3), mime_type="video/mp4")
+        build_pptx.autoplay(s, mv, 4200)
+        build_pptx.autoplay(s, mv, 4200)  # running it twice (as --fix does) leaves one timing
+        ns = {"p": build_pptx.P_NS}
+        self.assertEqual(len(s._element.findall("p:timing", ns)), 1)
+        call = s._element.find(".//p:cTn[@presetClass='mediacall']", ns)
+        self.assertEqual(call.get("nodeType"), "afterEffect")
+        self.assertEqual(s._element.find(".//p:cmd/p:cBhvr/p:cTn", ns).get("dur"), "4200")
+        targets = {t.get("spid") for t in s._element.iterfind(".//p:spTgt", ns)}
+        self.assertEqual(targets, {str(mv.shape_id)})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -8,7 +8,9 @@ two consecutive slides. Every persistent element gets a stable "!!name" (title, 
 each dot), so a step reveal is simply the next slide with one more element, and a recolour is the
 same dots with a new fill. The result opens in PowerPoint with no add-ins and stays editable.
 
-Requires python-pptx (pip install python-pptx).
+A slide with "image" (a path in the deck folder) gets that figure, and its "source_note" at the foot.
+
+Requires python-pptx (pip install python-pptx), and Pillow for slides with an image.
 """
 
 from __future__ import annotations
@@ -398,6 +400,45 @@ LAYOUTS = {"cover": L_cover, "thesis": L_thesis, "quote": L_quote, "figures": L_
 
 # ------------------------------------------------------------------ assembly
 
+def figure(slide, s, th, deck_dir):
+    """A slide with "image" gets that figure whole: wide ones under the title, tall ones to the right of it.
+    Its "source_note" goes at the foot, above the sources line."""
+    from PIL import Image
+    src = (deck_dir / s["image"]).resolve()
+    if not src.exists():
+        raise SystemExit(f"{s.get('id')}: image {s['image']} not found")
+    w, h = Image.open(src).size
+    tall = w / h < 1.4
+    shapes = {sh.name: sh for sh in slide.shapes}
+    # Layouts such as thesis push the headline down; with a figure it goes back to the top.
+    if "!!kicker" in shapes:
+        shapes["!!kicker"].top = Inches(0.85)
+    if "!!title" in shapes:
+        t = shapes["!!title"]
+        t.top = Inches(1.3)
+        t.width, t.height = (Inches(4.3), Inches(3.6)) if tall else (Inches(11.4), Inches(1.05))
+        for par in t.text_frame.paragraphs:
+            for r in par.runs:
+                r.font.size = Pt(28 if tall else 30)
+    body = shapes.get("!!text")
+    if tall:
+        top, x0, max_w, max_h = Inches(0.6), Inches(5.6), W - Inches(6.1), Inches(6.0)
+        if body is not None:
+            body.left, body.top, body.width = MX, Inches(5.0), Inches(4.3)
+    else:
+        top, x0, max_w, max_h = Inches(2.45), MX, W - 2 * MX, Inches(3.2 if body is not None else 3.9)
+        if body is not None:
+            body.left, body.top, body.width, body.height = MX, Inches(5.75), Inches(11.4), Inches(0.6)
+    k = min(max_h / h, max_w / w)
+    pw, ph = int(w * k), int(h * k)
+    pic = slide.shapes.add_picture(str(src), int(x0 + (max_w - pw) / 2), top, pw, ph)
+    pic.name = f"!!figure-{s['id']}"
+    if s.get("source_note"):
+        y = H - (Inches(0.95) if s.get("_sources") else Inches(0.62))
+        text(slide, "source-note", MX, y, Inches(4.3) if tall else Inches(11.4), Inches(0.35), s["source_note"],
+             th, 10, color=th.muted)
+
+
 def add_morph(slide, ms=900):
     el = slide._element
     xml = MORPH_XML.format(dur=ms, **NS)
@@ -470,6 +511,8 @@ def main(argv=None):
             bg.solid()
             bg.fore_color.rgb = rgb(th.bg)
             draw(slide)
+            if s.get("image"):
+                figure(slide, s, th, deck_dir)
             footer(slide, s, th, meta, lang)
             slide.notes_slide.notes_text_frame.text = notes_for(s, lang, fi, len(frames))
             if count > 0:
