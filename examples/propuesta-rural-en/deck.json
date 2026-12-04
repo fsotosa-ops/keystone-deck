@@ -1,0 +1,280 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fsotosa-ops/keystone-deck/main/plugins/keystone/schemas/deck.schema.json",
+  "meta": {
+    "title": "Cosecha Cerca",
+    "type": "pitch",
+    "brand": "brand.json",
+    "engine": "html",
+    "lang": "en",
+    "audience": "Rural municipality, development agency and local buyers who decide whether to lend a municipality for a pilot",
+    "duration": "9:30",
+    "brand_name": "Cosecha Cerca",
+    "signature": "· fictitious initiative",
+    "app": "../app/index.html",
+    "app_reset_keys": [
+      "cc-estado"
+    ]
+  },
+  "slides": [
+    {
+      "id": "portada",
+      "layout": "cover",
+      "kicker": "Cosecha Cerca",
+      "title": "From the garden to the **kitchen next door**, from the phone",
+      "text": "Small producers sell direct to restaurants and schools less than {{fig:piloto-radio}} away.",
+      "device_route": "#/productor",
+      "source_note": "Fictitious initiative. The radius is a design target."
+    },
+    {
+      "id": "persona",
+      "layout": "persona",
+      "kicker": "Rosa, 6:04 a.m.",
+      "title": "Rosa harvests at dawn, but **the truck sets the price**",
+      "text": "Minutes from her garden, a school must buy local.",
+      "chips": [
+        "Illustrative character",
+        "Lettuce and tomato",
+        "Phone with 4G"
+      ],
+      "device_route": "#/productor"
+    },
+    {
+      "id": "de-cada-cien",
+      "layout": "journey",
+      "kicker": "It is not just Rosa",
+      "title": "Of every hundred family producers, **almost none sell direct**",
+      "total": 100,
+      "arrive": 6,
+      "stages": [
+        "They harvest",
+        "",
+        "Other channels",
+        "",
+        "Sell in a short circuit"
+      ],
+      "goal": "{{fig:afc-cc}} out of every hundred arrive",
+      "proof": "And the short circuit includes sales through an intermediary."
+    },
+    {
+      "id": "problema",
+      "layout": "html",
+      "html": "<style>@font-face{font-family:'KsSup';src:local('Helvetica Neue'),local('HelveticaNeue'),local('Arial'),local('DejaVu Sans');unicode-range:U+00B9,U+00B2,U+00B3,U+2070-209F}body{font-family:'KsSup',var(--fuente)}.lam{background:radial-gradient(1100px 760px at 85% 0%,#2A4A33 0%,var(--fondo-o) 62%)}.lam.clara{background:var(--fondo-c)}.rotulo{border-color:#3E6049}.bajada{color:var(--tinta-o);opacity:.86}.clara .bajada{color:var(--suave-c);opacity:1}.fuente{color:var(--suave-o)}.clara .fuente{color:var(--suave-c)}.hitos{border-top-color:#2F4A37;margin-top:120px}.hitos>div{color:var(--tinta-o)}.hitos .pt{box-shadow:0 0 0 8px rgba(168,216,143,.22)}.hitos .cifra{font-size:110px}.cuadrante .q span{display:none}.cuadrante .ej-x,.cuadrante .ej-y{background:var(--borde-c)}#modelo .laptop{left:810px!important}#modelo .tel{left:1662px!important}.cifras3{display:grid;grid-template-columns:1fr 1.35fr 1.1fr;gap:56px;margin-top:80px}.cifras3>div,.ahora2>div{border-top:3px solid var(--menta);padding-top:26px;font-size:26px;line-height:1.35;color:var(--suave-o)}.cifras3 b{display:block;font-size:68px;letter-spacing:-.03em;color:#fff;line-height:1.05;margin-bottom:12px;font-weight:700}.remate{margin-top:70px;font-size:36px;font-weight:700;color:var(--menta)}.ahora2{display:grid;grid-template-columns:1fr 1fr;gap:90px;margin-top:70px}.ahora2 .eti{display:block;font-size:34px;font-weight:700;color:#fff;margin-bottom:18px}.ahora2 b{display:block;font-size:120px;letter-spacing:-.03em;color:var(--menta);line-height:1;margin-bottom:10px}.ahora2 small{display:block;margin-top:18px;font-size:24px;color:var(--suave-o)}#mapa .fuente{left:140px!important;right:auto;width:620px;bottom:100px}#mapa .mapa-call{bottom:230px}</style><div class=\"kick a\">The problem</div><div class=\"tit a\" style=\"--i:1\">There are producers and there are buyers; <em>the bridge is missing</em></div><div class=\"cifras3\"><div class=\"a\" style=\"--i:2\"><b>{{fig:upa-2021}}</b>agricultural production units in Chile, 2021 census</div><div class=\"a\" style=\"--i:3\"><b>{{fig:demanda-publica}}</b>a year in fresh food bought by the State</div><div class=\"a\" style=\"--i:4\"><b>{{fig:barreras-afc}}</b>to selling to the State: information, management, volume, technology</div></div><div class=\"remate p\" data-paso=\"1\">None of the barriers is a lack of product.</div>"
+    },
+    {
+      "id": "mapa",
+      "layout": "map",
+      "kicker": "The municipality, up close",
+      "title": "The school kitchen has **the harvest minutes away**",
+      "text": "San Vicente de Tagua Tagua. Illustrative school and producers.",
+      "outline": "assets/comunas-cachapoal-colchagua.geojson",
+      "bbox": [
+        -71.63,
+        -34.82,
+        -70.53,
+        -34.06
+      ],
+      "hub": {
+        "lon": -71.078,
+        "lat": -34.438,
+        "label": "Escuela Los Maitenes"
+      },
+      "rings": [
+        10,
+        20,
+        30
+      ],
+      "points": [
+        {
+          "lon": -71.1,
+          "lat": -34.545,
+          "label": "Rosa · lettuce",
+          "step": 1
+        },
+        {
+          "lon": -71.14,
+          "lat": -34.315,
+          "label": "Tomato",
+          "step": 2
+        },
+        {
+          "lon": -71.2,
+          "lat": -34.62,
+          "label": "Honey",
+          "step": 3
+        },
+        {
+          "lon": -71.3,
+          "lat": -34.55,
+          "label": "Eggs",
+          "step": 4
+        },
+        {
+          "lon": -70.86,
+          "lat": -34.52,
+          "label": "Squash",
+          "step": 5
+        },
+        {
+          "lon": -71.3,
+          "lat": -34.29,
+          "label": "Goat cheese",
+          "step": 6
+        }
+      ],
+      "callout": {
+        "text": "All within {{fig:piloto-radio}}, the pilot's radius. Today nobody connects them to that kitchen.",
+        "step": 7
+      },
+      "source_note": "Municipal boundaries: geoBoundaries (BCN, OCHA ROLAC), CC BY 3.0 IGO. School and producer locations: illustrative."
+    },
+    {
+      "id": "espejo",
+      "layout": "mirror",
+      "kicker": "The answer, barrier by barrier",
+      "title": "Every barrier INDAP names has **its answer in the app**",
+      "pairs": [
+        {
+          "problem": "Lack of market information",
+          "problem_text": "Does not know who buys or at what price",
+          "answer": "Orders on the phone",
+          "answer_text": "Buyers within {{fig:piloto-radio}} see her offer"
+        },
+        {
+          "problem": "Low volumes",
+          "problem_text": "One garden alone cannot fill an order",
+          "answer": "Grouped supply",
+          "answer_text": "Neighbors add their harvest to the same route"
+        },
+        {
+          "problem": "Management and informality",
+          "problem_text": "No record of sales or payments",
+          "answer": "Automatic record",
+          "answer_text": "Every order leaves an invoice and a traceable payment"
+        },
+        {
+          "problem": "Delivery planning",
+          "problem_text": "Deliveries that do not line up with the kitchen",
+          "answer": "Weekly route",
+          "answer_text": "One fixed day, orders sorted by distance"
+        }
+      ],
+      "source_note": "Sources: barriers taken from INDAP–USACH (2015). Mercados públicos de alimentos y la AFC. Serie Estudios N° 5. indap.gob.cl"
+    },
+    {
+      "id": "producto",
+      "layout": "product",
+      "scene": "demo",
+      "kicker": "The product, working",
+      "title": "Rosa publishes, the school orders, **local purchasing rises on its own**",
+      "laptop_route": "#/comprador",
+      "phone_route": "#/productor",
+      "source_note": "Live app. Names and amounts in the demo are illustrative."
+    },
+    {
+      "id": "por-que-ahora",
+      "layout": "html",
+      "html": "<div class=\"kick a\">Why now</div><div class=\"tit a\" style=\"--i:1\">Two things changed: <em>the phone and the buying rule</em></div><div class=\"ahora2\"><div class=\"a\" style=\"--i:2\"><span class=\"eti\">The phone has reached the countryside</span><b>{{fig:rural-internet}}</b>of rural households have Internet<small>and {{fig:rural-smartphone}} of them connect from a phone</small></div><div class=\"a\" style=\"--i:3\"><span class=\"eti\">Schools must buy local</span><b>{{fig:pae-local}}</b>local purchasing is required by the PAE rules<small>In 2023 family farming sold {{fig:afc-pae-2023}} to the PAE, a record</small></div></div>"
+    },
+    {
+      "id": "alternativas",
+      "layout": "matrix",
+      "kicker": "Alternatives today",
+      "title": "Nobody leaves the price with the producer **and** reaches the kitchen",
+      "axes": {
+        "x_low": "Margin with the intermediary",
+        "x_high": "Price with the producer",
+        "y_low": "No institutional buyers",
+        "y_high": "Reaches schools and restaurants"
+      },
+      "players": [
+        {
+          "name": "Middleman truck",
+          "note": "reaches them, but sets the price",
+          "x": 0.18,
+          "y": 0.72
+        },
+        {
+          "name": "Wholesale market",
+          "note": "volume, low price",
+          "x": 0.3,
+          "y": 0.4
+        },
+        {
+          "name": "Open-air market",
+          "note": "good price, does not reach kitchens",
+          "x": 0.74,
+          "y": 0.2
+        },
+        {
+          "name": "Direct tender",
+          "note": "paperwork she cannot sustain",
+          "x": 0.58,
+          "y": 0.58
+        }
+      ],
+      "ours": {
+        "name": "Cosecha Cerca",
+        "note": "own price, direct order",
+        "x": 0.82,
+        "y": 0.86
+      },
+      "source_note": "Qualitative positions, drawn up by the team from the barriers described by INDAP (2015)."
+    },
+    {
+      "id": "modelo",
+      "layout": "model",
+      "kicker": "Who pays",
+      "title": "The producer **does not pay**; the kitchen that buys does",
+      "free": {
+        "who": "Producer",
+        "price": "$0",
+        "text": "Publishes, receives orders and builds her route"
+      },
+      "paid": {
+        "who": "Restaurant or school",
+        "price": "{{fig:comision}}",
+        "text": "per order, to be validated"
+      },
+      "laptop_route": "#/comprador/fin",
+      "phone_route": "#/productor/fin",
+      "source_note": "Commission: design target, not validated."
+    },
+    {
+      "id": "piloto",
+      "layout": "timeline",
+      "kicker": "Pilot · targets",
+      "title": "One municipality and **six months** are enough to know if it works",
+      "milestones": [
+        {
+          "when": "Month 1",
+          "value": "{{fig:piloto-productores}}",
+          "text": "producers signed up in the field"
+        },
+        {
+          "when": "Month 2",
+          "value": "{{fig:piloto-compradores}}",
+          "text": "restaurants and schools buying"
+        },
+        {
+          "when": "Month 4",
+          "value": "Thursday",
+          "text": "stable weekly route"
+        },
+        {
+          "when": "Month 6",
+          "value": "{{fig:meta-directa}}",
+          "text": "of their sales, direct"
+        }
+      ],
+      "source_note": "All are pilot targets, not results."
+    },
+    {
+      "id": "cierre",
+      "layout": "closing",
+      "title": "On Thursday, Rosa **sets the price**",
+      "text": "We ask for one municipality, {{fig:piloto-colegios}} schools and {{fig:piloto-restoranes}} restaurants that will buy for {{fig:piloto-meses}}.",
+      "device_route": "#/productor/fin",
+      "source_note": "Fictitious initiative and characters; quantities = pilot targets."
+    }
+  ]
+}

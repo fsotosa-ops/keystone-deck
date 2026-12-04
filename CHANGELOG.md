@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.4] - 2026-12-04
+
+### Added
+- `examples/propuesta-rural-en`: the rural initiative example in English (talk, ledger, slides and the mock app), with the same figures and sources as the Spanish one and the fictitious label on the slides.
+
 ## [0.2.3] - 2026-11-30
 
 ### Added

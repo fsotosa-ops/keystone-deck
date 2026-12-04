@@ -138,6 +138,8 @@ Three contracts keep content, evidence and brand apart, so you can change the br
 
 [`examples/propuesta-rural`](examples/propuesta-rural) is a 12-slide proposal for a fictitious rural initiative, built by Claude from one request: small producers selling directly to nearby schools and restaurants. Every figure comes from a public Chilean source cited on the slide (ODEPA, INDAP, INE, SUBTEL), the map uses real municipal boundaries, and what is invented is marked as such.
 
+The same deck in English: [`examples/propuesta-rural-en`](examples/propuesta-rural-en).
+
 [`examples/pitch-asisto`](examples/pitch-asisto) is a complete 14-slide investor pitch for a fictitious startup: the talk, the ledger, the slides, a mock product with a phone and a clinic dashboard, and the click scripts. Build it, present it, export it:
 
 ```bash
