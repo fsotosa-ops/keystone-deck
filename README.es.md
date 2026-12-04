@@ -138,6 +138,8 @@ Tres contratos separan contenido, evidencia y marca, así que puedes cambiar la 
 
 [`examples/propuesta-rural`](examples/propuesta-rural) es una propuesta de 12 láminas para una iniciativa rural ficticia, armada por Claude a partir de un solo pedido: pequeños productores que venden directo a colegios y restoranes cercanos. Cada cifra viene de una fuente pública chilena citada en la lámina (ODEPA, INDAP, INE, SUBTEL), el mapa usa límites comunales reales y lo inventado está marcado como tal.
 
+El mismo deck en inglés: [`examples/propuesta-rural-en`](examples/propuesta-rural-en).
+
 [`examples/pitch-asisto`](examples/pitch-asisto) es un pitch de inversión completo de 14 láminas para una startup ficticia: el guion, el registro de cifras, las láminas, una maqueta del producto con un celular y un panel de clínica, y los guiones de clics. Constrúyelo, preséntalo y expórtalo:
 
 ```bash
