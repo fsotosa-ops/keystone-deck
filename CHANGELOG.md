@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.5] - 2026-12-05
+
+### Added
+- `examples/demo-keystone-en`: the narrated demo in English (script, the Cosecha Cerca deck in English, three terminal sessions recorded in English and the voice scene). The claude.ai clip is still the Spanish one as a placeholder.
+
+### Fixed
+- `keystone-video`: each recorded frame is stamped with the time Chrome painted it, not when Python received it. With several browsers recording at once, late frames from the previous slide fell into the next clip. Clips cached before this fix should be recorded again (delete `build/video/`).
+- `examples/demo-keystone` and `demo-keystone-en`: the inner deck loads on the blank page's load event instead of after a fixed 30 ms, so the window no longer stays blank.
+
 ## [0.2.4] - 2026-12-04
 
 ### Added

@@ -1,7 +1,9 @@
 // Demo v3: the pain of passing on what you know, then the answer. Every scene scales its timing to
 // window.KS_DUR (seconds the line lasts, set by the video builder) so the picture follows the voice.
 const IF = lam => [...lam.querySelectorAll('iframe[data-src]')]
-const load = lam => IF(lam).forEach(f => { f.src = 'about:blank'; setTimeout(() => { f.src = f.dataset.src }, 30) })
+// Blank the window and load the deck only once the blank page is in: a fixed 30 ms raced the blank page
+// when the window already showed the same URL (the cover), and the blank page could win and stay.
+const load = lam => IF(lam).forEach(f => { f.addEventListener('load', () => { f.src = f.dataset.src }, { once: true }); f.src = 'about:blank' })
 const key = f => f.contentWindow?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
 const dur = d => window.KS_DUR || d
 const at = (frac, fn, D) => setTimeout(fn, frac * D * 1000)
