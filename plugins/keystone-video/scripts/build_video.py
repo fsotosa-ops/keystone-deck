@@ -178,7 +178,10 @@ def record_slide(page, cdp, n, seconds, clicks_at, line=None, caption=None, lead
     frames = []
 
     def on(ev):
-        frames.append((time.time(), base64.b64decode(ev["data"])))  # wall clock: same clock as t0 and end
+        # When Chrome painted the frame (wall clock, same as t0 and end), not when Python got the event:
+        # under load events arrive late, and the old slide's last frames were stamped as the new slide's.
+        ts = (ev.get("metadata") or {}).get("timestamp") or time.time()
+        frames.append((ts, base64.b64decode(ev["data"])))
         try:
             cdp.send("Page.screencastFrameAck", {"sessionId": ev["sessionId"]})
         except Exception:
